@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Almacén & Catálogo | Crystal Gold</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #06070a;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(217, 119, 6, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.06) 0%, transparent 50%);
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Efecto Crystal Liquid con borde especular dorado y sombra flotante */
+    .crystal-card {
+      background: linear-gradient(145deg, rgba(28, 31, 42, 0.72) 0%, rgba(14, 16, 22, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-top: 1px solid rgba(253, 224, 71, 0.42);
+      box-shadow: 
+        0 14px 28px -10px rgba(0, 0, 0, 0.9),
+        0 4px 12px -2px rgba(245, 158, 11, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.12);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .crystal-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(251, 191, 36, 0.5);
+      box-shadow: 
+        0 20px 35px -10px rgba(0, 0, 0, 0.95),
+        0 6px 18px -2px rgba(245, 158, 11, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .crystal-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Superficie Crystal para Nav y Dock */
+    .crystal-glass {
+      background: rgba(15, 17, 24, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Botón Oro Líquido */
+    .gold-liquid-btn {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #b45309 100%);
+      box-shadow: 
+        0 8px 25px rgba(245, 158, 11, 0.45),
+        inset 0 1px 2px rgba(255, 255, 255, 0.65);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <div class="mx-auto max-w-5xl px-3 pt-4 sm:px-6">
+    
+    <!-- Header Superior -->
+    <header class="mb-4 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-400/90">Catálogo & Stock</span>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+          Reserva <span class="bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-600 bg-clip-text text-transparent">Dorada</span>
+        </h1>
+      </div>
+
+      <!-- Switch discreto para alternar Vista Cliente / Vista Almacén -->
+      <button id="modeToggleBtn" onclick="toggleAdminMode()" class="crystal-glass flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-amber-400/50 hover:text-amber-300">
+        <span id="modeIcon">🔒</span>
+        <span id="modeLabel">Modo Almacén</span>
+      </button>
+    </header>
+
+    <!-- Panel Financiero (Visible solo en Modo Almacén) -->
+    <section id="adminMetrics" class="mb-4 hidden grid-cols-3 gap-2 sm:gap-3">
+      <div class="crystal-card rounded-2xl p-2.5 sm:p-3.5">
+        <p class="text-[10px] font-medium text-zinc-400 sm:text-xs">Ventas Hoy</p>
+        <p class="mt-0.5 text-sm font-extrabold text-white sm:text-lg" id="metricSales">$148.500</p>
+        <span class="text-[10px] font-semibold text-emerald-400">+12% ayer</span>
+      </div>
+      <div class="crystal-card rounded-2xl p-2.5 sm:p-3.5">
+        <p class="text-[10px] font-medium text-zinc-400 sm:text-xs">Valor Stock</p>
+        <p class="mt-0.5 text-sm font-extrabold text-amber-300 sm:text-lg" id="metricStockVal">$0</p>
+        <span class="text-[10px] text-zinc-400" id="metricTotalUnits">0 unid.</span>
+      </div>
+      <div class="crystal-card rounded-2xl p-2.5 sm:p-3.5">
+        <p class="text-[10px] font-medium text-zinc-400 sm:text-xs">Stock Bajo</p>
+        <p class="mt-0.5 text-sm font-extrabold text-rose-400 sm:text-lg" id="metricLowStock">0 ítems</p>
+        <span class="text-[10px] text-amber-400/80">Reponer</span>
+      </div>
+    </section>
+
+    <!-- Buscador Crystal -->
+    <div class="relative mb-3">
+      <input 
+        type="search" 
+        id="searchInput"
+        oninput="renderCatalog()"
+        placeholder="Buscar botellas, vasos, hielo..." 
+        class="crystal-glass w-full rounded-2xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:border-amber-400/60 focus:outline-none"
+      />
+      <svg class="absolute left-3.5 top-3 h-4 w-4 text-amber-400/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+    </div>
+
+    <!-- Nav Selector Estético (Botellas, Vasos, Complementos) -->
+    <nav class="crystal-glass mb-5 flex items-center justify-between rounded-2xl p-1">
+      <button onclick="setCategory('Todo')" data-cat="Todo" class="nav-pill active flex-1 rounded-xl py-2 text-xs font-bold transition-all bg-gradient-to-r from-amber-400/20 to-amber-500/10 text-amber-300 border border-amber-400/40 shadow-[0_0_15px_rgba(245,158,11,0.15)]">
+        Todo
+      </button>
+      <button onclick="setCategory('Botellas')" data-cat="Botellas" class="nav-pill flex-1 rounded-xl py-2 text-xs font-semibold text-zinc-400 transition-all hover:text-zinc-200">
+        🍾 Botellas
+      </button>
+      <button onclick="setCategory('Vasos')" data-cat="Vasos" class="nav-pill flex-1 rounded-xl py-2 text-xs font-semibold text-zinc-400 transition-all hover:text-zinc-200">
+        🥃 Vasos
+      </button>
+      <button onclick="setCategory('Complementos')" data-cat="Complementos" class="nav-pill flex-1 rounded-xl py-2 text-xs font-semibold text-zinc-400 transition-all hover:text-zinc-200">
+        🧊 Extras
+      </button>
+    </nav>
+
+    <!-- Grilla Principal 3x3 en Mobile / Responsiva en Pantallas Medias y Grandes -->
+    <main>
+      <div id="catalogGrid" class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-4 md:grid-cols-5 lg:grid-cols-6">
+        <!-- Renderizado dinámico por JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Dock Flotante Inferior con Botón Central de Promociones -->
+  <div class="fixed bottom-4 left-1/2 z-30 w-[92%] max-w-md -translate-x-1/2">
+    <div class="crystal-glass relative flex items-center justify-between rounded-3xl px-6 py-2.5">
+      
+      <!-- Acceso Catálogo -->
+      <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex flex-col items-center gap-0.5 text-amber-300">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Catálogo</span>
+      </button>
+
+      <!-- Botón Flotante Central de Promociones -->
+      <button onclick="openPromosModal()" class="gold-liquid-btn group -mt-8 flex h-14 w-14 flex-col items-center justify-center rounded-full text-zinc-950 transition-transform hover:scale-105 active:scale-95">
+        <svg class="h-6 w-6 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+        </svg>
+        <span class="text-[9px] font-extrabold uppercase tracking-tighter">Promos</span>
+      </button>
+
+      <!-- Pedido / Carrito WhatsApp -->
+      <button onclick="sendWhatsAppOrder()" class="relative flex flex-col items-center gap-0.5 text-zinc-300 transition hover:text-amber-300">
+        <span id="cartBadge" class="absolute -right-2 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-extrabold text-zinc-950">0</span>
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Pedir</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Modal Crystal de Promociones -->
+  <div id="promosModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 p-3 backdrop-blur-sm sm:items-center">
+    <div class="crystal-card w-full max-w-md rounded-3xl p-5">
+      <div class="mb-4 flex items-center justify-between border-b border-amber-400/20 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">✨</span>
+          <h2 class="text-base font-extrabold text-amber-300">Combos & Promociones</h2>
+        </div>
+        <button onclick="closePromosModal()" class="rounded-full bg-zinc-800/80 p-1.5 text-zinc-400 hover:text-white">✕</button>
+      </div>
+
+      <div id="promosList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+        <!-- Promos dinámicas -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN (Pegá tus links CSV de Sheets)
+    // ==========================================
+    const SHEET_INVENTARIO_CSV = ""; // Ej: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=0&single=true&output=csv"
+    const SHEET_PROMOS_CSV = "";     // Ej: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=12345&single=true&output=csv"
+    const WHATSAPP_NUMERO = "5493870000000"; // Tu número con código de país
+
+    // Datos iniciales de respaldo (se reemplazan automáticamente si configurás los CSV)
+    let inventario = [
+      { id: 'BEB-01', nombre: 'Fernet Branca 750ml', categoria: 'Botellas', stock: 18, precio: 15500, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Fernet+750' },
+      { id: 'BEB-02', nombre: 'Cerveza Corona 710ml', categoria: 'Botellas', stock: 36, precio: 4200, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Corona+710' },
+      { id: 'BEB-03', nombre: 'Malbec Rutini 750ml', categoria: 'Botellas', stock: 9, precio: 18900, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Rutini' },
+      { id: 'VAS-01', nombre: 'Vaso Térmico Acero 500ml', categoria: 'Vasos', stock: 14, precio: 12000, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Vaso+Termico' },
+      { id: 'VAS-02', nombre: 'Pack x10 Vasos Festivos Dorados', categoria: 'Vasos', stock: 4, precio: 3500, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Vasos+Festivos' },
+      { id: 'VAS-03', nombre: 'Copa Gin Cristal 600ml', categoria: 'Vasos', stock: 20, precio: 6800, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Copa+Gin' },
+      { id: 'EXT-01', nombre: 'Bolsa Hielo Rolito 4kg', categoria: 'Complementos', stock: 25, precio: 2500, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Hielo+4kg' },
+      { id: 'EXT-02', nombre: 'Coca-Cola 2.25L', categoria: 'Complementos', stock: 30, precio: 3800, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Coca+2.25L' },
+      { id: 'EXT-03', nombre: 'Speed XL 473ml', categoria: 'Complementos', stock: 3, precio: 2400, img: 'https://placehold.co/300x300/11131a/fbbf24?text=Speed+XL' }
+    ];
+
+    let promociones = [
+      { id: 'PROMO-1', titulo: 'Previa Dorada Fernet', detalle: '1 Fernet Branca 750ml + 2 Coca-Cola 2.25L + 1 Bolsa Hielo 4kg', precio: 23500 },
+      { id: 'PROMO-2', titulo: 'Pack Fiesta Completo', detalle: '6 Cervezas Corona 710ml + 10 Vasos Festivos Dorados + Hielo', precio: 26900 }
+    ];
+
+    let categoriaActual = 'Todo';
+    let isAdmin = new URLSearchParams(window.location.search).get('admin') === 'true';
+    let carrito = {};
+
+    function setCategory(cat) {
+      categoriaActual = cat;
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'nav-pill active flex-1 rounded-xl py-2 text-xs font-bold transition-all bg-gradient-to-r from-amber-400/20 to-amber-500/10 text-amber-300 border border-amber-400/40 shadow-[0_0_15px_rgba(245,158,11,0.15)]'
+          : 'nav-pill flex-1 rounded-xl py-2 text-xs font-semibold text-zinc-400 transition-all hover:text-zinc-200';
+      });
+      renderCatalog();
+    }
+
+    function toggleAdminMode() {
+      isAdmin = !isAdmin;
+      document.getElementById('adminMetrics').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminMetrics').classList.toggle('grid', isAdmin);
+      document.getElementById('modeIcon').textContent = isAdmin ? '🔓' : '🔒';
+      document.getElementById('modeLabel').textContent = isAdmin ? 'Almacén Activo' : 'Modo Almacén';
+      renderCatalog();
+    }
+
+    function adjustStock(id, delta, event) {
+      event.stopPropagation();
+      const item = inventario.find(i => i.id === id);
+      if (item) {
+        item.stock = Math.max(0, item.stock + delta);
+        renderCatalog();
+      }
+    }
+
+    function addToCart(id) {
+      if (isAdmin) return;
+      const item = inventario.find(i => i.id === id);
+      if (!item || item.stock <= 0) return;
+      carrito[id] = (carrito[id] || 0) + 1;
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const totalItems = Object.values(carrito).reduce((a, b) => a + b, 0);
+      const badge = document.getElementById('cartBadge');
+      badge.textContent = totalItems;
+      badge.classList.toggle('hidden', totalItems === 0);
+      badge.classList.toggle('flex', totalItems > 0);
+    }
+
+    function updateMetrics() {
+      const totalVal = inventario.reduce((acc, i) => acc + (i.stock * i.precio), 0);
+      const totalUnits = inventario.reduce((acc, i) => acc + i.stock, 0);
+      const lowStock = inventario.filter(i => i.stock <= 5).length;
+
+      document.getElementById('metricStockVal').textContent = `$${totalVal.toLocaleString('es-AR')}`;
+      document.getElementById('metricTotalUnits').textContent = `${totalUnits} unid.`;
+      document.getElementById('metricLowStock').textContent = `${lowStock} ítems`;
+    }
+
+    function renderCatalog() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('catalogGrid');
+
+      const filtrados = inventario.filter(item => {
+        const matchCat = categoriaActual === 'Todo' || item.categoria === categoriaActual;
+        const matchText = item.nombre.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = filtrados.map(item => {
+        const sinStock = item.stock === 0;
+        const stockBajo = item.stock > 0 && item.stock <= 5;
+        const badgeStyle = sinStock
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+          : stockBajo
+          ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+          : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
+
+        return `
+          <div onclick="addToCart('${item.id}')" class="crystal-card relative flex cursor-pointer flex-col justify-between rounded-2xl p-2 ${sinStock ? 'opacity-45 grayscale' : ''}">
+            
+            <!-- Badge Flotante Stock -->
+            <span class="absolute right-1.5 top-1.5 z-10 rounded-lg border px-1.5 py-0.5 text-[9px] font-bold backdrop-blur-md ${badgeStyle}">
+              ${sinStock ? 'Agotado' : `${item.stock} u.`}
+            </span>
+
+            <!-- Imagen del Producto -->
+            <div class="mb-1.5 aspect-square w-full overflow-hidden rounded-xl bg-black/40 p-1">
+              <img src="${item.img}" alt="${item.nombre}" loading="lazy" class="h-full w-full object-contain" />
+            </div>
+
+            <!-- Nombre y Precio -->
+            <div>
+              <h3 class="line-clamp-2 min-h-[1.85rem] text-[11px] font-semibold leading-tight text-zinc-100">
+                ${item.nombre}
+              </h3>
+              <p class="mt-0.5 text-xs font-extrabold text-amber-300">
+                $${item.precio.toLocaleString('es-AR')}
+              </p>
+            </div>
+
+            <!-- Controles Rápidos en Modo Almacén -->
+            ${isAdmin ? `
+              <div class="mt-2 grid grid-cols-2 gap-1 border-t border-amber-400/15 pt-1.5">
+                <button onclick="adjustStock('${item.id}', -1, event)" class="rounded-lg bg-zinc-900/90 py-1 text-xs font-bold text-rose-400 border border-zinc-700/80 active:scale-90">-1</button>
+                <button onclick="adjustStock('${item.id}', 1, event)" class="rounded-lg bg-amber-500/20 py-1 text-xs font-bold text-amber-300 border border-amber-400/40 active:scale-90">+1</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      updateMetrics();
+    }
+
+    function openPromosModal() {
+      const list = document.getElementById('promosList');
+      list.innerHTML = promociones.map(p => `
+        <div class="rounded-2xl border border-amber-400/30 bg-black/50 p-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">COMBO ACTIVO</span>
+              <h4 class="mt-1 text-sm font-bold text-white">${p.titulo}</h4>
+              <p class="mt-0.5 text-xs text-zinc-400">${p.detalle}</p>
+            </div>
+            <span class="text-sm font-extrabold text-amber-300">$${p.precio.toLocaleString('es-AR')}</span>
+          </div>
+          <button onclick="orderPromo('${p.titulo}', ${p.precio})" class="gold-liquid-btn mt-3 w-full rounded-xl py-1.5 text-xs font-extrabold text-zinc-950">
+            Pedir Promo por WhatsApp
+          </button>
+        </div>
+      `).join('');
+      document.getElementById('promosModal').classList.remove('hidden');
+      document.getElementById('promosModal').classList.add('flex');
+    }
+
+    function closePromosModal() {
+      document.getElementById('promosModal').classList.add('hidden');
+      document.getElementById('promosModal').classList.remove('flex');
+    }
+
+    function orderPromo(titulo, precio) {
+      const msg = encodeURIComponent(`Hola! Quiero pedir la promo: *${titulo}* ($${precio.toLocaleString('es-AR')})`);
+      window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`, '_blank');
+    }
+
+    function sendWhatsAppOrder() {
+      const entries = Object.entries(carrito);
+      if (entries.length === 0) {
+        alert('Tocá cualquier producto de la grilla para sumarlo a tu pedido.');
+        return;
+      }
+      let total = 0;
+      const lines = entries.map(([id, qty]) => {
+        const item = inventario.find(i => i.id === id);
+        const sub = item.precio * qty;
+        total += sub;
+        return `• ${qty}x ${item.nombre} ($${sub.toLocaleString('es-AR')})`;
+      });
+      const msg = encodeURIComponent(`Hola! Te paso mi pedido del catálogo:\n\n${lines.join('\n')}\n\n*Total estimado: $${total.toLocaleString('es-AR')}*`);
+      window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`, '_blank');
+    }
+
+    // Inicializar
+    if (isAdmin) {
+      document.getElementById('adminMetrics').classList.remove('hidden');
+      document.getElementById('adminMetrics').classList.add('grid');
+      document.getElementById('modeIcon').textContent = '🔓';
+      document.getElementById('modeLabel').textContent = 'Almacén Activo';
+    }
+    renderCatalog();
+  </script>
+</body>
+</html>
